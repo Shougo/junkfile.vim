@@ -31,15 +31,21 @@ function junkfile#open(prefix, ...) range abort
         \ ? input('Junk Code: ', a:prefix .. postfix_candidate)
         \ : a:prefix .. postfix
 
-  if filename !=# ''
-    call junkfile#_open(filename)
+  if filename ==# ''
+    " Canceled: the current buffer stays as it is.
+    return
   endif
 
+  call junkfile#_open(filename)
+
   if use_range
+    " Above the text of the file.  A new file has an empty line: not after
+    " them.
+    const is_empty = '$'->line() == 1 && 1->getline() ==# ''
     call append(0, saved_lines)
-    " NOTE: not sure why but an extra blank line seems to always be added
-    silent! normal "_dd
-    call deletebufline(bufnr(), '.'->line())
+    if is_empty
+      silent call deletebufline('%', '$'->line())
+    endif
     write
   endif
 endfunction
